@@ -1,6 +1,9 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
+let toastTimeout;
+let previousFocus;
+
 const safeRead = (key) => {
   try {
     return JSON.parse(localStorage.getItem(key) || "[]");
@@ -23,16 +26,21 @@ function toast(message) {
   element.textContent = message;
   element.classList.add("show");
 
-  setTimeout(() => element.classList.remove("show"), 2600);
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => element.classList.remove("show"), 2600);
 }
 
 $("#menuBtn").addEventListener("click", () => {
-  $("#navWrap").classList.toggle("open");
+  const isOpen = $("#navWrap").classList.toggle("open");
+  $("#menuBtn").setAttribute("aria-expanded", String(isOpen));
+  $("#menuBtn").setAttribute("aria-label", isOpen ? "Tutup menu" : "Buka menu");
 });
 
 $$('#mainNav a').forEach((link) => {
   link.addEventListener("click", () => {
     $("#navWrap").classList.remove("open");
+    $("#menuBtn").setAttribute("aria-expanded", "false");
+    $("#menuBtn").setAttribute("aria-label", "Buka menu");
   });
 });
 
@@ -75,7 +83,10 @@ $("#storyForm").addEventListener("submit", (event) => {
 
   $("#storyForm").reset();
   $("#storyStatus").textContent = "Cerita tersimpan di perangkat ini.";
-  toast("Cerita tersimpan secara lokal.");
+  showModal(
+    "Cerita berhasil disimpan",
+    "<p>Ceritamu tersimpan di browser perangkat ini dan tidak dikirim ke konselor.</p>",
+  );
 });
 
 $("#requestForm").addEventListener("submit", (event) => {
@@ -101,7 +112,10 @@ $("#requestForm").addEventListener("submit", (event) => {
   $("#requestForm").reset();
   $("#requestStatus").textContent =
     "Simulasi tersimpan di perangkat ini; belum terkirim.";
-  toast("Simulasi permintaan tersimpan. Belum dikirim ke konselor.");
+  showModal(
+    "Simulasi permintaan tersimpan",
+    "<p>Data hanya tersimpan di browser perangkat ini. Permintaan ini belum dikirim kepada konselor.</p>",
+  );
 });
 
 let selectedMood = "";
@@ -113,6 +127,8 @@ $$(".mood").forEach((button) => {
     $$(".mood").forEach((item) => {
       item.classList.toggle("selected", item === button);
     });
+
+    $("#moodStatus").textContent = `Suasana hati dipilih: ${selectedMood}.`;
   });
 });
 
@@ -184,7 +200,10 @@ $("#saveMood").addEventListener("click", () => {
   $("#moodNote").value = "";
   $("#moodStatus").textContent = "Tersimpan di perangkat.";
   renderMoods();
-  toast("Catatan perasaan tersimpan.");
+  showModal(
+    "Catatan perasaan tersimpan",
+    "<p>Catatan suasana hatimu tersimpan di browser perangkat ini. Catatan ini bukan alat diagnosis.</p>",
+  );
 });
 
 renderMoods();
@@ -262,17 +281,68 @@ const articles = {
 $$("[data-article]").forEach((button) => {
   button.addEventListener("click", () => {
     const article = articles[button.dataset.article];
-    $("#modalTitle").textContent = article.title;
-    $("#modalContent").innerHTML = article.body;
-    $("#modalBackdrop").classList.remove("hidden");
+    showModal(article.title, article.body);
   });
 });
 
+$$(".feature-link").forEach((button) => {
+  button.addEventListener("click", () => {
+    const feature = button.closest(".feature");
+    const title = feature.querySelector("h3").textContent;
+    const description = feature.querySelector("p").textContent;
+
+    showModal(title, `<p>${escapeHtml(description)}</p>`, {
+      href: button.dataset.target,
+      tabTarget: button.dataset.tabTarget,
+    });
+  });
+});
+
+function showModal(title, content, action = null) {
+  const backdrop = $("#modalBackdrop");
+  const actionLink = $("#modalAction");
+
+  previousFocus = document.activeElement;
+  $("#modalTitle").textContent = title;
+  $("#modalContent").innerHTML = content;
+  actionLink.classList.toggle("hidden", !action);
+
+  if (action) {
+    actionLink.href = action.href;
+    actionLink.dataset.tabTarget = action.tabTarget || "";
+  } else {
+    actionLink.href = "#";
+    delete actionLink.dataset.tabTarget;
+  }
+
+  backdrop.classList.remove("hidden");
+  backdrop.setAttribute("aria-hidden", "false");
+  $("#modalClose").focus();
+}
+
 function closeModal() {
-  $("#modalBackdrop").classList.add("hidden");
+  const backdrop = $("#modalBackdrop");
+
+  if (backdrop.classList.contains("hidden")) {
+    return;
+  }
+
+  backdrop.classList.add("hidden");
+  backdrop.setAttribute("aria-hidden", "true");
+  previousFocus?.focus();
 }
 
 $("#modalClose").addEventListener("click", closeModal);
+
+$("#modalAction").addEventListener("click", () => {
+  const tabTarget = $("#modalAction").dataset.tabTarget;
+
+  if (tabTarget) {
+    $(`.tab[data-tab="${tabTarget}"]`).click();
+  }
+
+  closeModal();
+});
 
 $("#modalBackdrop").addEventListener("click", (event) => {
   if (event.target === $("#modalBackdrop")) {
@@ -281,7 +351,10 @@ $("#modalBackdrop").addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
+  if (
+    event.key === "Escape" &&
+    !$("#modalBackdrop").classList.contains("hidden")
+  ) {
     closeModal();
   }
 });

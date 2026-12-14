@@ -25,7 +25,13 @@
         </nav>
 
         <a class="nav-cta" href="#cerita">Mulai Bercerita</a>
-        <button class="menu-btn" id="menuBtn" aria-label="Buka menu">
+        <button
+          class="menu-btn"
+          id="menuBtn"
+          aria-label="Buka menu"
+          aria-expanded="false"
+          aria-controls="mainNav"
+        >
           ☰
         </button>
       </div>
@@ -96,6 +102,9 @@
                 Tuliskan hal yang sedang kamu pikirkan. Gunakan nama samaran
                 jika ingin menjaga privasi.
               </p>
+              <button class="feature-link" type="button" data-target="#cerita">
+                Jelajahi fitur →
+              </button>
             </article>
             <article class="feature">
               <div class="feature-icon">🤝</div>
@@ -104,6 +113,14 @@
                 Siapkan permintaan untuk bertemu konselor atau guru BK yang
                 kamu percaya.
               </p>
+              <button
+                class="feature-link"
+                type="button"
+                data-target="#cerita"
+                data-tab-target="request"
+              >
+                Jelajahi fitur →
+              </button>
             </article>
             <article class="feature">
               <div class="feature-icon">🌤️</div>
@@ -112,6 +129,13 @@
                 Kenali pola suasana hati melalui catatan sederhana dari hari ke
                 hari.
               </p>
+              <button
+                class="feature-link"
+                type="button"
+                data-target="#perasaan"
+              >
+                Jelajahi fitur →
+              </button>
             </article>
             <article class="feature">
               <div class="feature-icon">🪞</div>
@@ -120,6 +144,9 @@
                 Luangkan waktu untuk refleksi tentang kekuatan, kebutuhan, dan
                 hal yang penting bagimu.
               </p>
+              <button class="feature-link" type="button" data-target="#edukasi">
+                Jelajahi fitur →
+              </button>
             </article>
             <article class="feature">
               <div class="feature-icon">📚</div>
@@ -128,6 +155,9 @@
                 Baca informasi dasar seputar emosi, relasi, belajar, pekerjaan,
                 dan kehidupan.
               </p>
+              <button class="feature-link" type="button" data-target="#edukasi">
+                Jelajahi fitur →
+              </button>
             </article>
             <article class="feature">
               <div class="feature-icon">🧭</div>
@@ -136,6 +166,13 @@
                 Temukan ide langkah kecil dan sumber bantuan yang dapat kamu
                 hubungi.
               </p>
+              <button
+                class="feature-link"
+                type="button"
+                data-target="#dukungan"
+              >
+                Jelajahi fitur →
+              </button>
             </article>
           </div>
         </div>
@@ -426,7 +463,7 @@
         </div>
       </section>
 
-      <section>
+      <section id="dukungan">
         <div class="wrap panel support-panel">
           <span class="kicker">Kamu tidak sendirian</span>
           <h2>Saat membutuhkan bantuan, hubungi orang yang tepat.</h2>
@@ -466,19 +503,32 @@
       </div>
     </footer>
 
-    <div
-      class="modal-backdrop hidden"
-      id="modalBackdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modalTitle"
-    >
-      <div class="modal">
-        <button class="modal-close" id="modalClose" aria-label="Tutup">
+    <div class="modal-backdrop hidden" id="modalBackdrop" aria-hidden="true">
+      <div
+        class="modal"
+        id="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+        tabindex="-1"
+      >
+        <button
+          class="modal-close"
+          id="modalClose"
+          type="button"
+          aria-label="Tutup"
+        >
           ×
         </button>
         <h3 id="modalTitle"></h3>
         <div id="modalContent"></div>
+        <a
+          class="btn btn-link modal-action hidden"
+          id="modalAction"
+          href="#cerita"
+        >
+          Buka fitur
+        </a>
       </div>
     </div>
 
